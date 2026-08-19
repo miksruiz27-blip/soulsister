@@ -45,373 +45,369 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _controller,
-      builder: (context, child) {
-        final state = _controller.state;
-
-        return SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1024),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Hero Section Card with Glassmorphism shadow
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(28.0),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          TelemetryColors.surfaceTint.withValues(alpha: 0.12),
-                          TelemetryColors.surface,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(28.0),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: TelemetryColors.cardShadow,
-                          blurRadius: 24,
-                          spreadRadius: -4,
-                          offset: Offset(0, 8),
-                        ),
-                      ],
-                      border: Border.all(
-                        color: TelemetryColors.surfaceVariant.withValues(alpha: 0.5),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        // Badge: Optimal Performance
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: TelemetryColors.primaryContainer
-                                .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              FadeTransition(
-                                opacity: _pulseAnimation,
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: TelemetryColors.primary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Text(
-                                'Rendimiento Óptimo',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: TelemetryColors.primary,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Giant Live Score Display (87 / 100)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 300),
-                              transitionBuilder: (child, animation) =>
-                                  FadeTransition(opacity: animation, child: child),
-                              child: Text(
-                                '${state.readinessScore.round()}',
-                                key: ValueKey<int>(state.readinessScore.round()),
-                                style: const TextStyle(
-                                  fontFamily: 'Courier',
-                                  fontSize: 96,
-                                  fontWeight: FontWeight.bold,
-                                  color: TelemetryColors.primary,
-                                  height: 1.0,
-                                  letterSpacing: -3.0,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            const Text(
-                              '/100',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: TelemetryColors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Description text
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 380),
-                          child: const Text(
-                            'La eficiencia del sistema opera dentro de los parámetros clínicos óptimos. Se verifica la preparación para esfuerzo físico intenso.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: TelemetryColors.onSurfaceVariant,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
-                        // Action Buttons Row with Silky Buttons
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: SilkyButton(
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    SilkyPageRoute(
-                                      page: const DeepWorkSessionScreen(),
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: TelemetryColors.primary,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: const [
-                                      Icon(Icons.play_arrow,
-                                          size: 18, color: Colors.white),
-                                      SizedBox(width: 4),
-                                      Flexible(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            'Iniciar Sesión',
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 2,
-                              child: SilkyButton(
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    SilkyPageRoute(
-                                      page: const RaceEngineerScreen(),
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 14),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                      color: TelemetryColors.primary,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: const [
-                                      Icon(Icons.psychology,
-                                          size: 18, color: TelemetryColors.primary),
-                                      SizedBox(width: 4),
-                                      Flexible(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            'Ingeniero',
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.bold,
-                                              color: TelemetryColors.primary,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            SilkyButton(
-                              onTap: () async {
-                                final res = await Navigator.of(context).push<bool>(
-                                  SilkyPageRoute(
-                                    page: const CaptureMetricsScreen(),
-                                  ),
-                                );
-                                if (res == true) {
-                                  _controller.fetchPerformanceFromBackend();
-                                }
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: TelemetryColors.primaryContainer,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: const Icon(
-                                  Icons.edit_note,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            SilkyButton(
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  SilkyPageRoute(
-                                    page: const PitStopScreen(),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: TelemetryColors.surfaceContainer,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: const Icon(
-                                  Icons.battery_charging_full,
-                                  color: TelemetryColors.primary,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+    return Scaffold(
+      backgroundColor: TelemetryColors.background,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 8.0),
+        child: SilkyButton(
+          onTap: () async {
+            final res = await Navigator.of(context).push<bool>(
+              SilkyPageRoute(
+                page: const CaptureMetricsScreen(),
+              ),
+            );
+            if (res == true) {
+              _controller.fetchPerformanceFromBackend();
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: TelemetryColors.primaryContainer,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: TelemetryColors.primaryContainer.withValues(alpha: 0.35),
+                  blurRadius: 16,
+                  spreadRadius: 2,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.add, color: Colors.white, size: 22),
+                SizedBox(width: 6),
+                Text(
+                  'Registrar',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    letterSpacing: 0.3,
                   ),
-                  const SizedBox(height: 20),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, child) {
+          final state = _controller.state;
 
-                  // Quick Capture Banner
-                  SilkyButton(
-                    onTap: () async {
-                      final res = await Navigator.of(context).push<bool>(
-                        SilkyPageRoute(
-                          page: const CaptureMetricsScreen(),
-                        ),
-                      );
-                      if (res == true) {
-                        _controller.fetchPerformanceFromBackend();
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1024),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Hero Section Card with Glassmorphism shadow
+                    Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      padding: const EdgeInsets.all(28.0),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: TelemetryColors.primaryContainer.withValues(alpha: 0.3),
-                          width: 1.5,
+                        gradient: LinearGradient(
+                          colors: [
+                            TelemetryColors.surfaceTint.withValues(alpha: 0.12),
+                            TelemetryColors.surface,
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
+                        borderRadius: BorderRadius.circular(28.0),
                         boxShadow: const [
                           BoxShadow(
                             color: TelemetryColors.cardShadow,
-                            blurRadius: 16,
-                            offset: Offset(0, 4),
+                            blurRadius: 24,
+                            spreadRadius: -4,
+                            offset: Offset(0, 8),
                           ),
                         ],
+                        border: Border.all(
+                          color: TelemetryColors.surfaceVariant.withValues(alpha: 0.5),
+                        ),
                       ),
-                      child: Row(
+                      child: Column(
                         children: [
+                          // Badge: Optimal Performance
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 6),
                             decoration: BoxDecoration(
-                              color: TelemetryColors.primaryContainer.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(14),
+                              color: TelemetryColors.primaryContainer
+                                  .withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Icon(
-                              Icons.add_chart,
-                              color: TelemetryColors.primaryContainer,
-                              size: 22,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  'Registrar Telemetría de Hoy',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: TelemetryColors.onBackground,
+                                FadeTransition(
+                                  opacity: _pulseAnimation,
+                                  child: Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      color: TelemetryColors.primary,
+                                      shape: BoxShape.circle,
+                                    ),
                                   ),
                                 ),
-                                SizedBox(height: 2),
-                                Text(
-                                  'Captura rápida: Sueño, Energía, Enfoque, Recuperación y Estrés',
+                                const SizedBox(width: 8),
+                                const Text(
+                                  'Rendimiento Óptimo',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: TelemetryColors.onSurfaceVariant,
+                                    fontWeight: FontWeight.bold,
+                                    color: TelemetryColors.primary,
+                                    letterSpacing: 0.5,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(
-                            Icons.arrow_forward_ios,
-                            size: 16,
-                            color: TelemetryColors.primaryContainer,
+                          const SizedBox(height: 16),
+
+                          // Giant Live Score Display (87 / 100)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 300),
+                                transitionBuilder: (child, animation) =>
+                                    FadeTransition(opacity: animation, child: child),
+                                child: Text(
+                                  '${state.readinessScore.round()}',
+                                  key: ValueKey<int>(state.readinessScore.round()),
+                                  style: const TextStyle(
+                                    fontFamily: 'Courier',
+                                    fontSize: 96,
+                                    fontWeight: FontWeight.bold,
+                                    color: TelemetryColors.primary,
+                                    height: 1.0,
+                                    letterSpacing: -3.0,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Text(
+                                '/100',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: TelemetryColors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Description text
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 380),
+                            child: const Text(
+                              'La eficiencia del sistema opera dentro de los parámetros clínicos óptimos. Se verifica la preparación para esfuerzo físico intenso.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: TelemetryColors.onSurfaceVariant,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+
+                          // Main Centerpiece Focus Timer Button with Pulsing Pulse Animation
+                          SilkyButton(
+                            onTap: () {
+                              Navigator.of(context).push(
+                                SilkyPageRoute(
+                                  page: const DeepWorkSessionScreen(),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 16, horizontal: 20),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    TelemetryColors.primaryContainer,
+                                    TelemetryColors.primary,
+                                  ],
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                ),
+                                borderRadius: BorderRadius.circular(24),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: TelemetryColors.primary
+                                        .withValues(alpha: 0.3),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  FadeTransition(
+                                    opacity: _pulseAnimation,
+                                    child: const Icon(
+                                      Icons.play_circle_fill,
+                                      size: 26,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  const Text(
+                                    '45:00',
+                                    style: TextStyle(
+                                      fontFamily: 'Courier',
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      letterSpacing: 1.0,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white70,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'INICIAR TRABAJO PROFUNDO',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                          letterSpacing: 0.8,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+
+                          // Organic Secondary Buttons Row (IkkiHealth & Pit Stop)
+                          Row(
+                            children: [
+                              // IkkiHealth (Ingeniero)
+                              Expanded(
+                                child: SilkyButton(
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      SilkyPageRoute(
+                                        page: const RaceEngineerScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12, horizontal: 14),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: TelemetryColors.primary,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: const [
+                                        Icon(Icons.psychology,
+                                            size: 18, color: TelemetryColors.primary),
+                                        SizedBox(width: 6),
+                                        Text(
+                                          'IkkiHealth',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                            color: TelemetryColors.primary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+
+                              // Pit Stop (Recuperación)
+                              Expanded(
+                                child: SilkyButton(
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      SilkyPageRoute(
+                                        page: const PitStopScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12, horizontal: 14),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: TelemetryColors.surfaceContainer,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: const [
+                                        Icon(Icons.battery_charging_full,
+                                            size: 18, color: TelemetryColors.primary),
+                                        SizedBox(width: 6),
+                                        Text(
+                                          'Pit Stop',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                            color: TelemetryColors.primary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 28),
+                    const SizedBox(height: 32),
 
-                  // 2. Telemetría Base Section Header
-                  const Text(
-                    'Telemetría Base',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: TelemetryColors.onSurface,
-                      letterSpacing: -0.5,
+                    // 2. Telemetría Base Section Header
+                    const Text(
+                      'Telemetría Base',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: TelemetryColors.onSurface,
+                        letterSpacing: -0.5,
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 16),
 
                   // 3. Metric Cards Grid with Silky Scale Animations & Live Data
@@ -447,8 +443,9 @@ class _DashboardScreenState extends State<DashboardScreen>
           ),
         );
       },
-    );
-  }
+    ),
+  );
+}
 
   List<Widget> _buildMetricCards(TelemetryDataState state) {
     return [
