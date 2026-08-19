@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../models/metric_entry.dart';
+import '../services/api_service.dart';
 
 class TelemetryDataState {
   final double readinessScore;
@@ -32,6 +34,15 @@ class TelemetryController extends ChangeNotifier {
   final Random _random = Random();
   int _listenerCount = 0;
 
+  bool _isLoadingBackend = false;
+  bool get isLoadingBackend => _isLoadingBackend;
+
+  String? _backendError;
+  String? get backendError => _backendError;
+
+  bool _isUsingRealBackend = false;
+  bool get isUsingRealBackend => _isUsingRealBackend;
+
   TelemetryDataState _state = const TelemetryDataState(
     readinessScore: 87.0,
     energyPercentage: 92.0,
@@ -46,6 +57,70 @@ class TelemetryController extends ChangeNotifier {
   TelemetryDataState get state => _state;
 
   TelemetryController._internal();
+
+  /// Fetches real performance score from GET /performance/today
+  Future<void> fetchPerformanceFromBackend({String? customBaseUrl}) async {
+    _isLoadingBackend = true;
+    _backendError = null;
+    notifyListeners();
+
+    try {
+      final apiService = ApiService(baseUrl: customBaseUrl);
+      final data = await apiService.getPerformanceToday();
+
+      _state = TelemetryDataState(
+        readinessScore: data.score,
+        energyPercentage: data.energy ?? _state.energyPercentage,
+        focusPercentage: data.focus ?? _state.focusPercentage,
+        recoveryPercentage: data.recovery ?? _state.recoveryPercentage,
+        stressLoadPercentage: data.stressLoad ?? _state.stressLoadPercentage,
+        heartRateBpm: _state.heartRateBpm,
+        spO2Percentage: _state.spO2Percentage,
+        activeCalories: _state.activeCalories,
+      );
+      _isUsingRealBackend = true;
+    } catch (e) {
+      _backendError = e.toString();
+      debugPrint('Backend fetch failed, using baseline data: $e');
+    } finally {
+      _isLoadingBackend = false;
+      notifyListeners();
+    }
+  }
+
+  /// Submits today's metrics entry to POST /metrics and updates state
+  Future<bool> submitMetricEntry(MetricEntry entry, {String? customBaseUrl}) async {
+    _isLoadingBackend = true;
+    _backendError = null;
+    notifyListeners();
+
+    try {
+      final apiService = ApiService(baseUrl: customBaseUrl);
+      await apiService.postMetricEntry(entry);
+
+      // Update state locally immediately
+      final calculatedReadiness = ((entry.energy + entry.focus + entry.recovery + (100 - entry.stress)) / 4.0).clamp(0.0, 100.0);
+      _state = TelemetryDataState(
+        readinessScore: calculatedReadiness,
+        energyPercentage: entry.energy,
+        focusPercentage: entry.focus,
+        recoveryPercentage: entry.recovery,
+        stressLoadPercentage: entry.stress,
+        heartRateBpm: _state.heartRateBpm,
+        spO2Percentage: _state.spO2Percentage,
+        activeCalories: _state.activeCalories,
+      );
+      _isUsingRealBackend = true;
+      return true;
+    } catch (e) {
+      _backendError = e.toString();
+      debugPrint('Error posting metric entry: $e');
+      rethrow;
+    } finally {
+      _isLoadingBackend = false;
+      notifyListeners();
+    }
+  }
 
   @override
   void addListener(VoidCallback listener) {

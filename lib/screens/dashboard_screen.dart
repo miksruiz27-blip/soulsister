@@ -3,6 +3,7 @@ import '../controllers/telemetry_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/silky_page_route.dart';
 import '../widgets/silky_button.dart';
+import 'capture_metrics_screen.dart';
 import 'deep_work_session_screen.dart';
 import 'race_engineer_screen.dart';
 import 'pit_stop_screen.dart';
@@ -31,6 +32,9 @@ class _DashboardScreenState extends State<DashboardScreen>
     _pulseAnimation = Tween<double>(begin: 0.35, end: 1.0).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOutCubic),
     );
+
+    // Fetch real performance data from GET /performance/today
+    _controller.fetchPerformanceFromBackend();
   }
 
   @override
@@ -266,6 +270,31 @@ class _DashboardScreenState extends State<DashboardScreen>
                             ),
                             const SizedBox(width: 8),
                             SilkyButton(
+                              onTap: () async {
+                                final res = await Navigator.of(context).push<bool>(
+                                  SilkyPageRoute(
+                                    page: const CaptureMetricsScreen(),
+                                  ),
+                                );
+                                if (res == true) {
+                                  _controller.fetchPerformanceFromBackend();
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: TelemetryColors.primaryContainer,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: const Icon(
+                                  Icons.edit_note,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SilkyButton(
                               onTap: () {
                                 Navigator.of(context).push(
                                   SilkyPageRoute(
@@ -291,7 +320,87 @@ class _DashboardScreenState extends State<DashboardScreen>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 20),
+
+                  // Quick Capture Banner
+                  SilkyButton(
+                    onTap: () async {
+                      final res = await Navigator.of(context).push<bool>(
+                        SilkyPageRoute(
+                          page: const CaptureMetricsScreen(),
+                        ),
+                      );
+                      if (res == true) {
+                        _controller.fetchPerformanceFromBackend();
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: TelemetryColors.primaryContainer.withValues(alpha: 0.3),
+                          width: 1.5,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: TelemetryColors.cardShadow,
+                            blurRadius: 16,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: TelemetryColors.primaryContainer.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(
+                              Icons.add_chart,
+                              color: TelemetryColors.primaryContainer,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Registrar Telemetría de Hoy',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: TelemetryColors.onBackground,
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'Captura rápida: Sueño, Energía, Enfoque, Recuperación y Estrés',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: TelemetryColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                            color: TelemetryColors.primaryContainer,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
 
                   // 2. Telemetría Base Section Header
                   const Text(
